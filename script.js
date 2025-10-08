@@ -1,7 +1,6 @@
 // Configuration
-const BACKEND_URL = 'http://localhost:3000';
+const BACKEND_URL = 'https://emergency-mesh-server.onrender.com';
 const AUTO_REFRESH_INTERVAL = 10000;
-const WEATHER_API_KEY = 'YOUR_OPENWEATHER_API_KEY'; // Get free key from openweathermap.org
 
 // State management
 let acknowledgedSOS = new Set();
@@ -20,27 +19,6 @@ function initMap() {
     }).addTo(map);
 
     markersLayer = L.layerGroup().addTo(map);
-}
-
-// Fetch weather data
-async function fetchWeather(lat, lon) {
-    try {
-        const response = await fetch(
-            `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${WEATHER_API_KEY}&units=metric`
-        );
-        
-        if (!response.ok) return null;
-        
-        const data = await response.json();
-        return {
-            temp: Math.round(data.main.temp),
-            description: data.weather[0].description,
-            icon: data.weather[0].icon
-        };
-    } catch (error) {
-        console.error('Weather fetch error:', error);
-        return null;
-    }
 }
 
 // Calculate time since SOS
@@ -84,10 +62,10 @@ async function fetchSOSData() {
         }
         
         const data = await response.json();
-        window.currentSOSData = data;
+        window.currentSOSData = data.messages || data;
         
         // Detect new SOS messages
-        const currentIds = new Set(data.map(sos => sos.id));
+        const currentIds = new Set(window.currentSOSData.map(sos => sos.id));
         const newSOSCount = [...currentIds].filter(id => !previousSOSIds.has(id)).length;
         
         if (newSOSCount > 0) {
@@ -96,7 +74,7 @@ async function fetchSOSData() {
         
         previousSOSIds = currentIds;
         
-        await updateDashboard(data);
+        updateDashboard(window.currentSOSData);
         updateStatus(true);
     } catch (error) {
         console.error('Error fetching SOS data:', error);
@@ -136,7 +114,7 @@ function animateNewSOS(count) {
 }
 
 // Update dashboard with new data
-async function updateDashboard(data) {
+function updateDashboard(data) {
     // Update statistics
     document.getElementById('totalSOS').textContent = data.length;
     const acknowledgedCount = data.filter(sos => acknowledgedSOS.has(sos.id)).length;
@@ -147,8 +125,7 @@ async function updateDashboard(data) {
     if (data.length === 0) {
         sosList.innerHTML = '<p class="empty-state">No SOS messages yet</p>';
     } else {
-        const sosItemsHTML = await Promise.all(data.map(async (sos, index) => {
-            const weather = await fetchWeather(sos.latitude, sos.longitude);
+        const sosItemsHTML = data.map((sos, index) => {
             const isAcknowledged = acknowledgedSOS.has(sos.id);
             const isNew = !previousSOSIds.has(sos.id) && previousSOSIds.size > 0;
             const timeSince = getTimeSince(sos.timestamp);
@@ -161,30 +138,27 @@ async function updateDashboard(data) {
                     </div>
                     <div class="sos-meta">
                         <div class="sos-location">
-                            📍 ${sos.latitude.toFixed(4)}, ${sos.longitude.toFixed(4)}
+                            📍 ${sos.lat?.toFixed(4) || 'N/A'}, ${sos.lon?.toFixed(4) || 'N/A'}
                         </div>
                         <div class="sos-duration">
                             ⏱️ Active for ${timeSince}
                         </div>
-                        ${weather ? `
-                            <div class="sos-weather">
-                                🌡️ ${weather.temp}°C, ${weather.description}
-                            </div>
-                        ` : ''}
                     </div>
                     <div class="sos-actions">
                         <button class="ack-btn primary" onclick="acknowledgeSOS('${sos.id}')" ${isAcknowledged ? 'disabled' : ''}>
                             ${isAcknowledged ? '✓ Acknowledged' : '✓ Acknowledge'}
                         </button>
-                        <button class="ack-btn secondary" onclick="zoomToSOS(${sos.latitude}, ${sos.longitude})">
-                            📍 Locate
-                        </button>
+                        ${sos.lat && sos.lon ? `
+                            <button class="ack-btn secondary" onclick="zoomToSOS(${sos.lat}, ${sos.lon})">
+                                📍 Locate
+                            </button>
+                        ` : ''}
                     </div>
                 </div>
             `;
-        }));
+        }).join('');
         
-        sosList.innerHTML = sosItemsHTML.join('');
+        sosList.innerHTML = sosItemsHTML;
     }
 
     // Update map markers
@@ -197,11 +171,14 @@ function updateMarkers(data) {
     markers = [];
 
     data.forEach((sos, index) => {
+        // Skip if no coordinates
+        if (!sos.lat || !sos.lon) return;
+        
         const isAcknowledged = acknowledgedSOS.has(sos.id);
         const color = isAcknowledged ? '#48bb78' : '#ef4444';
         const icon = isAcknowledged ? '✓' : '🚨';
         
-        const marker = L.marker([sos.latitude, sos.longitude], {
+        const marker = L.marker([sos.lat, sos.lon], {
             icon: L.divIcon({
                 className: 'custom-marker',
                 html: `<div style="
@@ -232,7 +209,7 @@ function updateMarkers(data) {
                     ${isAcknowledged ? '<span style="color: #48bb78;">✓</span>' : ''}
                 </h3>
                 <p style="margin: 5px 0; color: #4a5568;"><strong>Location:</strong><br>
-                ${sos.latitude.toFixed(6)}, ${sos.longitude.toFixed(6)}</p>
+                ${sos.lat.toFixed(6)}, ${sos.lon.toFixed(6)}</p>
                 <p style="margin: 5px 0; color: #4a5568;"><strong>Time:</strong><br>
                 ${formatTimestamp(sos.timestamp)}</p>
                 <p style="margin: 5px 0; color: #f59e0b;"><strong>Active for:</strong> ${timeSince}</p>

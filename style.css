@@ -1,4 +1,4 @@
-\* {
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -75,8 +75,6 @@ header {
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
     min-width: 150px;
-    position: relative;
-    overflow: hidden;
 }
 
 [data-theme="dark"] .stat-card {
@@ -96,18 +94,6 @@ header {
     font-weight: 700;
 }
 
-.new-badge {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background: #48bb78;
-    color: white;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 10px;
-    animation: pulse 1.5s infinite;
-}
-
 .main-content {
     display: grid;
     grid-template-columns: 1fr 380px;
@@ -123,17 +109,11 @@ header {
     height: 600px;
 }
 
-.map-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
 .map-title {
     color: var(--text-primary);
     font-size: 18px;
     font-weight: 600;
+    margin-bottom: 15px;
 }
 
 #map {
@@ -209,15 +189,6 @@ header {
 .btn-primary:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
-
-.btn-secondary {
-    background: var(--border-color);
-    color: var(--text-primary);
-}
-
-.btn-secondary:hover {
-    background: var(--hover-bg);
 }
 
 .toggle-container {
@@ -306,7 +277,6 @@ input:checked + .slider:before {
     margin-bottom: 10px;
     border-left: 4px solid #667eea;
     transition: all 0.2s ease;
-    position: relative;
 }
 
 .sos-item.acknowledged {
@@ -373,14 +343,6 @@ input:checked + .slider:before {
     font-size: 11px;
     color: #f59e0b;
     font-weight: 600;
-}
-
-.sos-weather {
-    font-size: 11px;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 5px;
 }
 
 .sos-actions {
@@ -500,6 +462,12 @@ input:checked + .slider:before {
     transform: scale(1.1) rotate(180deg);
 }
 
+.empty-state {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 20px;
+}
+
 @media (max-width: 1024px) {
     .main-content {
         grid-template-columns: 1fr;
@@ -539,10 +507,4 @@ input:checked + .slider:before {
         bottom: 20px;
         right: 20px;
     }
-}
-
-.empty-state {
-    color: var(--text-secondary);
-    text-align: center;
-    padding: 20px;
 }
