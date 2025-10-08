@@ -1,5 +1,5 @@
 // Configuration
-const BACKEND_URL = 'http://localhost:3000';
+const BACKEND_URL = 'https://emergency-mesh-server.onrender.com';
 const AUTO_REFRESH_INTERVAL = 10000;
 const WEATHER_API_KEY = 'YOUR_OPENWEATHER_API_KEY'; // Get free key from openweathermap.org
 
