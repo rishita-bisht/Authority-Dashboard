@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Authority Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>🚨 SOS Authority Dashboard</h1>
+                <p>Real-time emergency response monitoring system</p>
+            </div>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Total SOS</div>
+                    <div class="stat-value" id="totalSOS">0</div>
+                </div>
+                <div class="stat-card" id="newSOSCard">
+                    <div class="stat-label">New SOS</div>
+                    <div class="stat-value" id="newSOS">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Acknowledged</div>
+                    <div class="stat-value" id="acknowledgedSOS">0</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="map-container">
+                <div class="map-header">
+                    <h3 class="map-title">📍 Emergency Locations</h3>
+                </div>
+                <div id="map"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="panel">
+                    <h2>Controls</h2>
+                    <div class="controls">
+                        <button class="btn btn-primary" id="refreshBtn">
+                            🔄 Refresh Data
+                        </button>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Auto-refresh (10s)</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoRefresh" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="status-indicator">
+                            <span class="status-dot online" id="statusDot"></span>
+                            <span id="statusText">System Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Map Legend</h2>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #ef4444;"></div>
+                            <span>New SOS</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #48bb78;"></div>
+                            <span>Acknowledged</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Recent SOS Messages</h2>
+                    <div class="sos-list" id="sosList">
+                        <p class="empty-state">No SOS messages yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
